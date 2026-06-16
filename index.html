@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PersonaAI - Conversational MBTI Assessment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.04), transparent 40%),
+                        radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.04), transparent 40%),
+                        #f8fafc;
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-6px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased flex flex-col justify-between">
+
+    <header class="border-b border-slate-100 bg-white/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="resetSession()">
+                <div class="bg-gradient-to-tr from-indigo-600 to-violet-600 text-white p-2 rounded-xl shadow-md">
+                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                </div>
+                <span class="text-lg font-bold tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">PersonaAI</span>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 tracking-wider uppercase">AI Context Engine v2.0</span>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8 flex flex-col justify-center items-center">
+        
+        <div id="view-landing" class="w-full max-w-2xl text-center space-y-8 fade-in">
+            <div class="space-y-4">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Next-Gen Personality Metrics
+                </span>
+                <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight">
+                    Skip the Quizzes.<br>
+                    <span class="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">Just Chat with our AI.</span>
+                </h1>
+                <p class="text-lg text-slate-600 max-w-xl mx-auto">
+                    Traditional assessments are gameable. PersonaAI determines your MBTI archetype organically by analyzing your sentence structures, word choices, and cognitive preferences through a brief text conversation.
+                </p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm max-w-md mx-auto text-left space-y-4">
+                <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-indigo-500"></i> How it works
+                </h3>
+                <ul class="space-y-3 text-sm text-slate-600">
+                    <li class="flex items-center gap-3"><i data-lucide="message-square-code" class="w-4 h-4 text-emerald-500"></i> 4 rounds of open dialogue questions</li>
+                    <li class="flex items-center gap-3"><i data-lucide="brain-circuit" class="w-4 h-4 text-emerald-500"></i> Real-time linguistic trait evaluation</li>
+                    <li class="flex items-center gap-3"><i data-lucide="bar-chart-3" class="w-4 h-4 text-emerald-500"></i> Instant comprehensive dashboard delivery</li>
+                </ul>
+            </div>
+
+            <button onclick="startChatSession()" class="inline-flex items-center gap-2 bg-slate-900 hover:bg-indigo-600 text-white font-semibold px-8 py-4 rounded-xl shadow-lg transition-all duration-300 transform hover:-translate-y-0.5">
+                Start AI Interview <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <div id="view-chat" class="w-full max-w-2xl hidden flex flex-col h-[600px] bg-white rounded-2xl border border-slate-200/80 shadow-xl overflow-hidden fade-in">
+            <div class="bg-slate-50 border-b border-slate-100 p-4 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="relative flex h-3 w-3">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-900">Psychometric Diagnostic Bot</h4>
+                        <p id="chat-progress-text" class="text-xs text-slate-500">Analyzing Spectrum 1 of 4 (E vs I)</p>
+                    </div>
+                </div>
+                <button onclick="resetSession()" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition">Abort</button>
+            </div>
+
+            <div id="chat-messages-container" class="flex-grow p-6 overflow-y-auto space-y-4 bg-slate-50/30">
+                </div>
+
+            <div id="typing-indicator" class="px-6 py-3 bg-slate-50/10 hidden">
+                <div class="inline-flex items-center space-x-2 bg-white px-4 py-2.5 rounded-2xl border border-slate-100 shadow-sm">
+                    <span class="text-xs font-medium text-slate-400">AI is analyzing</span>
+                    <div class="flex space-x-1">
+                        <div class="w-1.5 h-1.5 bg-indigo-500 rounded-full typing-dot"></div>
+                        <div class="w-1.5 h-1.5 bg-indigo-500 rounded-full typing-dot"></div>
+                        <div class="w-1.5 h-1.5 bg-indigo-500 rounded-full typing-dot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="chat-form" onsubmit="handleUserSubmit(event)" class="p-4 bg-white border-t border-slate-100 flex gap-2 items-center">
+                <input id="chat-input" type="text" placeholder="Type your honest response here..." autocomplete="off" required
+                    class="flex-grow px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-indigo-500 text-sm transition">
+                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-xl transition shadow-md shadow-indigo-100 flex items-center justify-center">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+
+        <div id="view-analysis" class="w-full max-w-md text-center space-y-6 hidden fade-in">
+            <div class="relative w-20 h-20 mx-auto">
+                <div class="absolute inset-0 rounded-full border-4 border-slate-100"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin"></div>
+            </div>
+            <div class="space-y-2">
+                <h3 class="text-lg font-bold text-slate-900">Processing Linguistic Matrix...</h3>
+                <p class="text-sm text-slate-500">Mapping contextual keywords against cognitive MBTI spectrums.</p>
+            </div>
+        </div>
+
+        <div id="view-results" class="w-full hidden space-y-8 fade-in">
+            <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10 max-w-xl space-y-4">
+                    <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-white/10 tracking-wide text-indigo-300">Your Conversationally Derived Archetype</span>
+                    <h1 id="result-type-code" class="text-6xl sm:text-7xl font-black tracking-tight text-white">INTJ</h1>
+                    <h2 id="result-type-name" class="text-xl sm:text-2xl font-bold text-indigo-300">The Architect</h2>
+                    <p id="result-short-desc" class="text-slate-300 text-sm sm:text-base leading-relaxed">Strategic thinkers with an insatiable appetite for knowledge and structural design frameworks.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <div class="flex justify-between text-xs font-bold uppercase text-slate-400"><span>Energy Focus</span><span>E vs I</span></div>
+                    <div class="flex justify-between font-bold text-slate-800 text-xs sm:text-sm"><span id="trait-E-pct">Extraversion</span><span id="trait-I-pct">Introversion</span></div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                        <div id="bar-E" class="h-full transition-all duration-700"></div>
+                        <div id="bar-I" class="h-full transition-all duration-700"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <div class="flex justify-between text-xs font-bold uppercase text-slate-400"><span>Information Capture</span><span>S vs N</span></div>
+                    <div class="flex justify-between font-bold text-slate-800 text-xs sm:text-sm"><span id="trait-S-pct">Sensing</span><span id="trait-N-pct">Intuition</span></div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                        <div id="bar-S" class="h-full transition-all duration-700"></div>
+                        <div id="bar-N" class="h-full transition-all duration-700"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <div class="flex justify-between text-xs font-bold uppercase text-slate-400"><span>Decision Strategy</span><span>T vs F</span></div>
+                    <div class="flex justify-between font-bold text-slate-800 text-xs sm:text-sm"><span id="trait-T-pct">Thinking</span><span id="trait-F-pct">Feeling</span></div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                        <div id="bar-T" class="h-full transition-all duration-700"></div>
+                        <div id="bar-F" class="h-full transition-all duration-700"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <div class="flex justify-between text-xs font-bold uppercase text-slate-400"><span>Lifestyle Execution</span><span>J vs P</span></div>
+                    <div class="flex justify-between font-bold text-slate-800 text-xs sm:text-sm"><span id="trait-J-pct">Judging</span><span id="trait-P-pct">Perceiving</span></div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+                        <div id="bar-J" class="bg-indigo-600 h-full transition-all duration-700"></div>
+                        <div id="bar-P" class="bg-slate-200 h-full transition-all duration-700"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-100 shadow-sm divide-y divide-slate-100">
+                <div class="p-6 sm:p-8 space-y-2">
+                    <h3 class="flex items-center gap-2 text-base font-bold text-slate-900"><i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i> Discovered Strengths</h3>
+                    <p id="profile-strengths" class="text-slate-600 leading-relaxed text-sm">Analyzing profile data details...</p>
+                </div>
+                <div class="p-6 sm:p-8 space-y-2">
+                    <h3 class="flex items-center gap-2 text-base font-bold text-slate-900"><i data-lucide="compass" class="w-5 h-5 text-amber-600"></i> Growth Recommendations</h3>
+                    <p id="profile-growth" class="text-slate-600 leading-relaxed text-sm">Analyzing profile data details...</p>
+                </div>
+                <div class="p-6 sm:p-8 space-y-2">
+                    <h3 class="flex items-center gap-2 text-base font-bold text-slate-900"><i data-lucide="briefcase" class="w-5 h-5 text-emerald-600"></i> Strategic Career Ecosystems</h3>
+                    <p id="profile-careers" class="text-slate-600 leading-relaxed text-sm">Analyzing profile data details...</p>
+                </div>
+            </div>
+
+            <div class="text-center pt-2">
+                <button onclick="resetSession()" class="inline-flex items-center gap-2 border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 font-semibold px-6 py-3 rounded-xl text-sm transition shadow-sm">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Start New Conversation Session
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="border-t border-slate-100 py-6 text-center text-xs font-medium text-slate-400 bg-white/50">
+        &copy; 2026 PersonaAI Corp. Evaluation engine runs strictly client-side via text token metrics.
+    </footer>
+
+    <script>
+        // 1. Conversational AI Question Prompts Sequence mapping onto MBTI Trait Vectors
+        const interviewRounds = [
+            {
+                trait: 'EI',
+                progressText: "Analyzing Spectrum 1 of 4 (Extraversion vs Introversion)",
+                question: "Welcome! Let's examine your typical week. After a highly demanding, stressful project, how do you recharge your internal battery? Do you seek out vibrant social groups, or do you require completely uninterrupted solitude?",
+                // Text parser keywords mapping logic
+                keywordsLeft: ['group', 'people', 'friends', 'party', 'talk', 'outside', 'out', 'social', 'gather'], // Extraverted signals
+                keywordsRight: ['alone', 'solitude', 'quiet', 'home', 'read', 'recharge', 'room', 'isolated', 'myself'] // Introverted signals
+            },
+            {
+                trait: 'SN',
+                progressText: "Analyzing Spectrum 2 of 4 (Sensing vs Intuition)",
+                question: "Fascinating. Next, when processing novel concepts, do you prefer concrete real-world data and proven execution steps, or do you look for macro patterns, future possibilities, and creative theories?",
+                keywordsLeft: ['fact', 'data', 'concrete', 'real', 'proven', 'step', 'detail', 'now', 'practical', 'experience'], // Sensing
+                keywordsRight: ['future', 'pattern', 'theory', 'abstract', 'imagine', 'possibility', 'idea', 'vision', 'concept'] // Intuition
+            },
+            {
+                trait: 'TF',
+                progressText: "Analyzing Spectrum 3 of 4 (Thinking vs Feeling)",
+                question: "When a major conflict breaks out inside a professional team or relationship, what governs your resolution style? Do you lean on completely objective logic and truth, or do you prioritize empathy and emotional harmony?",
+                keywordsLeft: ['logic', 'truth', 'objective', 'reason', 'correct', 'fact', 'impartial', 'fairness', 'analyze'], // Thinking
+                keywordsRight: ['empathy', 'harmony', 'feeling', 'emotion', 'heart', 'care', 'compassion', 'support', 'people'] // Feeling
+            },
+            {
+                trait: 'JP',
+                progressText: "Analyzing Spectrum 4 of 4 (Judging vs Perceiving)",
+                question: "Final question: How do you ideally structure your workflow or vacations? Do you feel best with meticulously detailed calendars and schedules, or do you prefer to remain fluid, spontaneous, and open to changes?",
+                keywordsLeft: ['plan', 'schedule', 'calendar', 'routine', 'checklist', 'structure', 'organize', 'prepare'], // Judging
+                keywordsRight: ['fluid', 'spontaneous', 'flexible', 'adapt', 'change', 'open', 'improvise', 'freedom', 'flow'] // Perceiving
+            }
+        ];
+
+        // 2. Comprehensive Archetype Dataset Engine
+        const profiles = {
+            "INTJ": { name: "The Architect", desc: "Strategic thinkers with an insatiable appetite for structural innovation, long-term roadmaps, and autonomous mastery.", strengths: "High autonomy, objective analysis, rapid strategic planning, deep focus design architecture.", growth: "Learning to appreciate emotional considerations, breaking analysis paralysis, accepting imperfection.", careers: "Software Systems Engineering, System Architect, Financial Analyst, Strategic Advisor." },
+            "INFJ": { name: "The Advocate", desc: "Quiet visionaries, often acting as idealistic guides driven by deep-rooted principles and structural human compassion.", strengths: "Deep empathy, visionary mindset, incredible determination, powerful creative articulation.", growth: "Preventing individual burnout, managing systemic perfectionism, avoiding radical isolation profiles.", careers: "Psychologist, UX Designer, Content Strategist, Non-Profit Director, Research Specialist." },
+            "INTP": { name: "The Logician", desc: "Flexible analysts who love nothing more than dissecting technical systems, resolving logic puzzles, and cataloging information.", strengths: "Highly objective, exceptionally creative, open-minded design approach, intense focus mechanics.", growth: "Maintaining execution follow-through, organizing disorganized files, managing interpersonal communication nuances.", careers: "Data Scientist, Full-Stack Developer, Information Security Analyst, Economist." },
+            "INFP": { name: "The Mediator", desc: "Poetic, empathetic, and altruistic souls eager to help make the world culturally richer and personally meaningful.", strengths: "Idealistic worldview, high adaptability, profound empathetic listening, values-driven integrity.", growth: "Taking critical feedback objectively, setting operational boundaries, avoiding extreme introversion cycles.", careers: "Creative Writer, Human Resources Advocate, Design Consultant, Mental Health Counselor." },
+            "ISTJ": { name: "The Logistician", desc: "Practical, matter-of-fact individuals driven by absolute reliability, structured facts, and process integrity.", strengths: "Unmatched dependability, immense structural organization, exceptional memory for execution details.", growth: "Adapting cleanly to rapid pivot frameworks, tolerating unorthodox structures, validating abstract theories.", careers: "Database Administrator, Operations Manager, Auditor, Systems Compliance Specialist." },
+            "ISFJ": { name: "The Defender", desc: "Dedicated, warm caretakers who remain reliably organized while actively protecting their practical communities.", strengths: "Meticulous supportive nature, high reliability, excellent attention to systemic detail.", growth: "Overcoming risk aversion, delegating over-extended workloads, publicizing individual achievements.", careers: "Healthcare Admin, Technical Support Manager, Elementary Educator, Customer Success Director." },
+            "ISTP": { name: "The Virtuoso", desc: "Bold, mechanical pragmatists who love testing real-world engineering solutions and hands-on systems.", strengths: "Optimistic crisis handling, immense practical mechanics, excellent spatial logic execution.", growth: "Committing to long-term structured paths, sharing mental frameworks early, practicing emotional patience.", careers: "Mechanical Engineer, Forensic Scientist, Network Field Engineer, Systems Repair Specialist." },
+            "ISFP": { name: "The Adventurer", desc: "Flexible, artistic spirits who love exploring novel tangible experiences and push conventional aesthetic limits.", strengths: "High sensory awareness, deeply passionate, flexible adaptation, creative execution.", growth: "Planning complex multi-year financial futures, managing systematic time constraints, processing critical critiques.", careers: "UI Artist, Landscape Architect, Wellness Coordinator, Culinary Designer." },
+            "ENTJ": { name: "The Commander", desc: "Decisive leaders who thrive on structuring teams, maximizing execution efficiency, and long-range roadmap planning.", strengths: "Incredible leadership drive, strategic efficiency optimization, clear logical authority.", growth: "Developing patience for collaborative alignment, listening to nuanced employee concerns, avoiding hyper-criticism.", careers: "Product Director, Enterprise Executive, Venture Capitalist, Management Consultant." },
+            "ENFJ": { name: "The Protagonist", desc: "Charismatic leaders capable of inspiring large teams to align toward a unified human-centric vision.", strengths: "Exceptional group orchestration, charismatic delivery, natural motivational leadership.", growth: "Learning to make cold unpopular decisions, avoiding co-dependency traps, processing unConstructive criticism safely.", careers: "Public Relations Director, Team Agilist, Corporate Trainer, Brand Manager." },
+            "ENTP": { name: "The Debater", desc: "Smart, curious thinkers who cannot resist an intellectual challenge or rethinking structural axioms from first principles.", strengths: "Quick-witted ideological logic, brilliant brainstorming capabilities, high adaptability profiles.", growth: "Focusing on mundane implementation layers, respecting established hierarchies, limiting continuous redirection.", careers: "Product Innovator, Venture Strategist, Tech Evangelist, Legal Consultant." },
+            "ENFP": { name: "The Campaigner", desc: "Enthusiastic, creative, and highly social free spirits who can always find a reason to smile and connect.", strengths: "Exceptional relationship builders, vibrant innovative concepts, highly empathetic energy.", growth: "Sustaining focus on administrative operational details, managing time metrics, controlling shiny-object distractions.", careers: "Marketing Director, Creative Director, Agile Coach, Startup Founder." },
+            "ESTJ": { name: "The Executive", desc: "Excellent administrators, unsurpassed at managing things, procedures, timelines, and organizational rules.", strengths: "Brilliant execution coordination, direct clear guidance, high system stability creation.", growth: "Embracing abstract non-traditional strategies, prioritizing emotional nuance, accepting experimental errors.", careers: "Project Manager, Director of Operations, Logistics Coordinator, Compliance Officer." },
+            "ESFJ": { name: "The Consul", desc: "Extraordinarily caring, social, and popular people who are always eager to help structure supportive social networks.", strengths: "Powerful social harmony generation, highly organized day-to-day coordination, dependable nature.", growth: "Accepting organizational alterations, handling confrontational friction, maintaining individual boundaries.", careers: "Hospitality Executive, Account Director, Community Manager, Human Resources Generalist." },
+            "ESTP": { name: "The Entrepreneur", desc: "Smart, energetic, and highly perceptive people who truly enjoy living on the edge and processing real-time feedback loops.", strengths: "Fast problem diagnostics, highly perceptive, outstanding resource mobilization, direct action.", growth: "Reading long-term theoretical patterns, following slow procedural compliance, preventing immediate boredom.", careers: "Sales Director, Emergency Logistics Manager, Business Broker, Technical Field Operator." },
+            "ESFP": { name: "The Entertainer", desc: "Spontaneous, energetic, and enthusiastic entertainers – life is never boring around them.", strengths: "Exceptional interpersonal engagement, highly observant of environment, fun practical solutions.", growth: "Meeting meticulous long-range deadlines, depersonalizing business conflicts, prioritizing structured documentation.", careers: "Event Director, Public Relations Specialist, Experience Designer, Travel Consultant." }
+        };
+
+        // 3. Application State Memory Architecture
+        let currentRoundIndex = 0;
+        let runningScores = { E: 50, N: 50, T: 50, J: 50 };
+
+        // Initialize Lucide Icons on start
+        window.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); });
+
+        // 4. Chat Initiation
+        function startChatSession() {
+            document.getElementById('view-landing').classList.add('hidden');
+            document.getElementById('view-chat').classList.remove('hidden');
+            triggerAiTurn();
+        }
+
+        // 5. Simulated AI Dialogue Turn Generator
+        function triggerAiTurn() {
+            if (currentRoundIndex >= interviewRounds.length) {
+                concludeAssessment();
+                return;
+            }
+
+            const activeRound = interviewRounds[currentRoundIndex];
+            document.getElementById('chat-progress-text').innerText = activeRound.progressText;
+
+            // Display typing indicator to simulate background computation lag
+            const indicator = document.getElementById('typing-indicator');
+            indicator.classList.remove('hidden');
+            scrollChatToBottom();
+
+            setTimeout(() => {
+                indicator.classList.add('hidden');
+                appendMessage('ai', activeRound.question);
+                scrollChatToBottom();
+            }, 1200);
+        }
+
+        // 6. Handling User Response Submissions
+        function handleUserSubmit(event) {
+            event.preventDefault();
+            const inputField = document.getElementById('chat-input');
+            const userText = inputField.value.trim();
+            if (!userText) return;
+
+            // Stream user bubble immediately to view
+            appendMessage('user', userText);
+            inputField.value = '';
+            scrollChatToBottom();
+
+            // Run Linguistic Word Score Parser
+            analyzeMessageLinguistics(userText);
+
+            // Advance Conversation Flow
+            currentRoundIndex++;
+            triggerAiTurn();
+        }
+
+        // 7. Token/Keyword Scoring Parser Engine
+        function analyzeMessageLinguistics(text) {
+            const cleanText = text.toLowerCase();
+            const activeRound = interviewRounds[currentRoundIndex];
+            
+            let matchesLeft = 0;
+            let matchesRight = 0;
+
+            activeRound.keywordsLeft.forEach(word => { if(cleanText.includes(word)) matchesLeft++; });
+            activeRound.keywordsRight.forEach(word => { if(cleanText.includes(word)) matchesRight++; });
+
+            // Apply delta updates based on linguistic lean indicators discovered
+            let variance = 0;
+            if (matchesLeft > matchesRight) variance = 20;  // Strong inclination toward left character
+            if (matchesRight > matchesLeft) variance = -20; // Strong inclination toward right character
+
+            // Append modifications to corresponding spectrum keys
+            const coreTrait = activeRound.trait; // e.g. "EI"
+            if (coreTrait === 'EI') runningScores.E += variance;
+            if (coreTrait === 'SN') runningScores.N += variance; // Track N directly
+            if (coreTrait === 'TF') runningScores.T += variance; // Track T directly
+            if (coreTrait === 'JP') runningScores.J += variance; // Track J directly
+        }
+
+        // 8. Utility DOM Injections
+        function appendMessage(sender, text) {
+            const container = document.getElementById('chat-messages-container');
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex ${sender === 'user' ? 'justify-end' : 'justify-start'} fade-in`;
+
+            const bubble = document.createElement('div');
+            bubble.className = `max-w-[85%] sm:max-w-[75%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${
+                sender === 'user' 
+                ? 'bg-indigo-600 text-white rounded-br-none shadow-sm' 
+                : 'bg-white text-slate-800 border border-slate-100 rounded-bl-none shadow-sm'
+            }`;
+            bubble.innerText = text;
+
+            wrapper.appendChild(bubble);
+            container.appendChild(wrapper);
+        }
+
+        function scrollChatToBottom() {
+            const container = document.getElementById('chat-messages-container');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // 9. Processing Final Metrics & Dashboard Render
+        function concludeAssessment() {
+            document.getElementById('view-chat').classList.add('hidden');
+            document.getElementById('view-analysis').classList.remove('hidden');
+
+            setTimeout(() => {
+                document.getElementById('view-analysis').classList.add('hidden');
+                document.getElementById('view-results').classList.remove('hidden');
+
+                // Enforce strict bounding constraints on percentages
+                const finalE = Math.min(Math.max(runningScores.E, 15), 85);
+                const finalN = Math.min(Math.max(runningScores.N, 15), 85);
+                const finalT = Math.min(Math.max(runningScores.T, 15), 85);
+                const finalJ = Math.min(Math.max(runningScores.J, 15), 85);
+
+                const finalI = 100 - finalE;
+                const finalS = 100 - finalN;
+                const finalF = 100 - finalT;
+                const finalP = 100 - finalJ;
+
+                // Build Final Type Output Key String
+                const mbtiCode = [
+                    finalE >= 50 ? 'E' : 'I',
+                    finalN >= 50 ? 'N' : 'S',
+                    finalT >= 50 ? 'T' : 'F',
+                    finalJ >= 50 ? 'J' : 'P'
+                ].join('');
+
+                renderResultsDashboard(mbtiCode, { finalE, finalI, finalN, finalS, finalT, finalF, finalJ, finalP });
+            }, 2500);
+        }
+
+        function renderResultsDashboard(code, metrics) {
+            const profile = profiles[code] || profiles["INTJ"];
+
+            document.getElementById('result-type-code').innerText = code;
+            document.getElementById('result-type-name').innerText = profile.name;
+            document.getElementById('result-short-desc').innerText = profile.desc;
+
+            document.getElementById('profile-strengths').innerText = profile.strengths;
+            document.getElementById('profile-growth').innerText = profile.growth;
+            document.getElementById('profile-careers').innerText = profile.careers;
+
+            // UI Metric Visual Progress updates
+            updateVisualBar('E', 'I', metrics.finalE, metrics.finalI);
+            updateVisualBar('S', 'N', metrics.finalS, metrics.finalN);
+            updateVisualBar('T', 'F', metrics.finalT, metrics.finalF);
+            updateVisualBar('J', 'P', metrics.finalJ, metrics.finalP);
+        }
+
+        function updateVisualBar(leftKey, rightKey, leftValue, rightValue) {
+            const labelMap = { 'E':'Extraversion', 'I':'Introversion', 'S':'Sensing', 'N':'Intuition', 'T':'Thinking', 'F':'Feeling', 'J':'Judging', 'P':'Perceiving' };
+
+            document.getElementById(`trait-${leftKey}-pct`).innerText = `${labelMap[leftKey]} (${leftValue}%)`;
+            document.getElementById(`trait-${rightKey}-pct`).innerText = `${labelMap[rightKey]} (${rightValue}%)`;
+
+            const bLeft = document.getElementById(`bar-${leftKey}`);
+            const bRight = document.getElementById(`bar-${rightKey}`);
+            bLeft.style.width = `${leftValue}%`;
+            bRight.style.width = `${rightValue}%`;
+
+            if (leftValue >= rightValue) {
+                bLeft.className = "bg-indigo-600 h-full transition-all duration-700";
+                bRight.className = "bg-slate-200 h-full transition-all duration-700";
+            } else {
+                bLeft.className = "bg-slate-200 h-full transition-all duration-700";
+                bRight.className = "bg-violet-600 h-full transition-all duration-700";
+            }
+        }
+
+        function resetSession() {
+            currentRoundIndex = 0;
+            runningScores = { E: 50, N: 50, T: 50, J: 50 };
+            document.getElementById('chat-messages-container').innerHTML = '';
+            document.getElementById('view-results').classList.add('hidden');
+            document.getElementById('view-chat').classList.add('hidden');
+            document.getElementById('view-landing').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
